@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f6b53" />
+  <title>الأطفال أحباب الله</title>
+  <style>
+    :root {
+      --bg: #f3f7f5; --surface: #ffffff; --surface-soft: #eef5f2; --ink: #122620;
+      --muted: #526860; --primary: #0f6b53; --primary-dark: #094b3a; --accent: #e59a1a;
+      --accent-soft: #fff6e3; --danger: #b83246; --border: #d5e3dc; --radius: 18px;
+      --shadow: 0 8px 24px rgba(15, 107, 83, 0.08);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif; background: var(--bg); color: var(--ink); min-height: 100vh; }
+    .app { max-width: 1080px; margin: 0 auto; padding: 14px 14px 44px; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; background: linear-gradient(135deg, #0f6b53, #178a6c); color: #fff; padding: 14px 16px; border-radius: var(--radius); box-shadow: var(--shadow); flex-wrap: wrap; }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-icon { width: 58px; height: 58px; border-radius: 16px; background: #fff6e3; border: 2px solid rgba(255,255,255,0.65); display: grid; place-items: center; flex-shrink: 0; overflow: hidden; }
+    .brand h1 { margin: 0; font-size: 1.3rem; font-weight: 800; line-height: 1.2; }
+    .brand p { margin: 3px 0 0; font-size: 0.85rem; opacity: 0.92; }
+    .stats { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .pill { background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.28); padding: 7px 12px; border-radius: 999px; font-size: 0.85rem; font-weight: 700; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; color: #fff; }
+    .tabs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; margin: 12px 0; }
+    .tab { background: var(--surface); border: 1.5px solid var(--border); color: var(--ink); border-radius: 14px; padding: 11px 8px; font-weight: 800; font-size: 0.9rem; cursor: pointer; text-align: center; transition: 0.15s ease; }
+    .tab.active { background: var(--primary); color: #fff; border-color: var(--primary); box-shadow: 0 6px 16px rgba(15, 107, 83, 0.22); }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    @media (max-width: 780px) { .tabs { grid-template-columns: repeat(3, minmax(0, 1fr)); } .grid-2 { grid-template-columns: 1fr; } }
+    .card { background: var(--surface); border: 1.5px solid var(--border); border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow); }
+    .card h2, .card h3 { margin: 0 0 10px; font-size: 1.08rem; color: var(--primary-dark); }
+    .section { display: none; }
+    .section.active { display: block; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .btn { border: none; border-radius: 12px; padding: 10px 14px; font-weight: 800; font-size: 0.9rem; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-accent { background: var(--accent); color: #1b1404; }
+    .btn-soft { background: var(--surface-soft); color: var(--primary-dark); border: 1px solid var(--border); }
+    .letter-strip { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 10px; }
+    .letter-chip { min-width: 42px; height: 42px; border-radius: 12px; border: 1.5px solid var(--border); background: var(--surface-soft); font-weight: 800; font-size: 1.05rem; cursor: pointer; flex-shrink: 0; }
+    .letter-chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .letter-chip.done { border-color: var(--accent); background: var(--accent-soft); }
+    canvas#traceCanvas { width: 100%; height: 310px; border-radius: 16px; border: 2px dashed #0f6b53; background: #fcfefd; touch-action: none; display: block; }
+    .harakat-box { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+    .harakat-btn { background: var(--surface-soft); border: 1.5px solid var(--border); border-radius: 14px; padding: 12px 8px; text-align: center; cursor: pointer; font-weight: 800; }
+    .harakat-btn .big { font-size: 1.5rem; display: block; color: var(--primary-dark); }
+    .harakat-btn .small { font-size: 0.85rem; color: var(--muted); }
+    .table-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(115px, 1fr)); gap: 8px; margin-top: 10px; }
+    .eq-box { background: var(--surface-soft); border: 1px solid var(--border); border-radius: 12px; padding: 10px; text-align: center; font-weight: 800; }
+    .game-arena { position: relative; height: 290px; border-radius: 16px; background: linear-gradient(180deg, #e7f5f0, #f9fcfa); border: 2px solid var(--border); overflow: hidden; margin-top: 10px; }
+    .falling-item { position: absolute; top: -48px; width: 52px; height: 52px; border-radius: 16px; background: #fff; border: 2px solid var(--primary); display: grid; place-items: center; font-size: 1.35rem; font-weight: 900; cursor: pointer; box-shadow: 0 6px 14px rgba(0,0,0,0.08); }
+    .memory-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 10px; }
+    .mem-card { height: 68px; border-radius: 14px; border: 1.5px solid var(--border); background: var(--primary); color: #fff; font-size: 1.25rem; font-weight: 900; cursor: pointer; }
+    .mem-card.revealed, .mem-card.matched { background: #fff; color: var(--ink); border-color: var(--accent); }
+    .prayer-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+    .prayer-box { background: var(--surface-soft); border: 1px solid var(--border); border-radius: 14px; padding: 10px; text-align: center; }
+    .prayer-box .name { font-size: 0.85rem; color: var(--muted); font-weight: 700; }
+    .prayer-box .time { font-size: 1.15rem; font-weight: 900; color: var(--primary-dark); margin-top: 4px; }
+    .quote-box { background: var(--accent-soft); border: 1.5px solid #f0d399; border-radius: 14px; padding: 12px; line-height: 1.7; font-weight: 700; margin-top: 8px; }
+    .status-msg { margin-top: 8px; font-size: 0.88rem; color: var(--muted); font-weight: 700; }
+    select, input { border: 1.5px solid var(--border); border-radius: 10px; padding: 8px 10px; font-size: 0.9rem; background: #fff; color: var(--ink); }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 64 64" width="54" height="54">
+            <circle cx="32" cy="32" r="30" fill="#fff6e3"/>
+            <path d="M16 58c1-12 7-18 16-18s15 6 16 18z" fill="#0f6b53"/>
+            <path d="M23 41h18v17H23z" fill="#e59a1a"/>
+            <line x1="28" y1="41" x2="28" y2="58" stroke="#fff6e3" stroke-width="2"/>
+            <line x1="36" y1="41" x2="36" y2="58" stroke="#fff6e3" stroke-width="2"/>
+            <circle cx="32" cy="26" r="12" fill="#f3c59b"/>
+            <path d="M20 23c2-9 22-11 24 0-3-4-21-4-24 0z" fill="#2b1d14"/>
+            <circle cx="27.5" cy="27" r="1.8" fill="#122620"/>
+            <circle cx="36.5" cy="27" r="1.8" fill="#122620"/>
+            <path d="M28 32c2.5 2.5 5.5 2.5 8 0" stroke="#7c3f2a" stroke-width="2" fill="none" stroke-linecap="round"/>
+            <path d="M51 34l4 5v11h-8V39z" fill="#e59a1a"/>
+            <circle cx="51" cy="44" r="2" fill="#fff"/>
+          </svg>
+        </div>
+        <div>
+          <h1>الأطفال أحباب الله</h1>
+          <p id="dailyHeaderSub">حروف متجددة • جدول الضرب • ألعاب • دين</p>
+        </div>
+      </div>
+      <div class="stats">
+        <span class="pill">⭐ <span id="starsCount">0</span></span>
+        <span class="pill">✍️ <span id="learnedCount">0</span>/28</span>
+        <button class="pill" id="soundToggleBtn" type="button">🔊 صوت</button>
+        <button class="pill" id="syncFeedBtn" type="button">🔄 تجديد</button>
+      </div>
+    </header>
+
+    <nav class="tabs" role="tablist">
+      <button class="tab active" data-tab="arabic" type="button">✍️ العربية</button>
+      <button class="tab" data-tab="math" type="button">✖️ الحساب</button>
+      <button class="tab" data-tab="games" type="button">🎮 الألعاب</button>
+      <button class="tab" data-tab="religion" type="button">🕌 الدين</button>
+      <button class="tab" data-tab="share" type="button">📤 المشاركة</button>
+    </nav>
+
+    <section class="section active" id="tab-arabic">
+      <div class="letter-strip" id="letterStrip"></div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="row" style="justify-content:space-between;">
+            <h2 id="traceTitle">تتبع حرف: أ</h2>
+            <div class="row">
+              <button class="btn btn-soft" id="prevLetterBtn" type="button">السابق</button>
+              <button class="btn btn-accent" id="randomLetterBtn" type="button">🎲 حرف متجدد</button>
+              <button class="btn btn-soft" id="nextLetterBtn" type="button">التالي</button>
+            </div>
+          </div>
+          <canvas id="traceCanvas"></canvas>
+          <div class="row" style="margin-top:10px;">
+            <button class="btn btn-primary" id="speakLetterBtn" type="button">🔊 انطق الحرف</button>
+            <button class="btn btn-soft" id="clearCanvasBtn" type="button">مسح</button>
+            <button class="btn btn-accent" id="saveLetterBtn" type="button">⭐ حفظ إتقان الحرف</button>
+          </div>
+          <div class="status-msg" id="traceStatus">امشِ بإصبعك أو القلم فوق الحرف الواضح، ثم احفظ نجمة الإتقان.</div>
+        </div>
+        <div class="card">
+          <h2>الحركات والكلمات</h2>
+          <div class="quote-box" id="letterWordBox">أَ — أَسَد</div>
+          <div class="harakat-box" id="harakatBox"></div>
+          <div class="card" style="margin-top:12px; background:var(--surface-soft);">
+            <h3>تحديث محتوى متجدد (اختياري ومجاني)</h3>
+            <div class="row">
+              <input id="feedUrlInput" type="url" placeholder="رابط JSON اختياري (GitHub Pages / Raw)" style="flex:1; min-width:190px;" />
+              <button class="btn btn-primary" id="applyFeedBtn" type="button">جلب</button>
+            </div>
+            <div class="status-msg" id="feedStatus">المصدر الحالي: بنك محلي متجدد يومياً</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="tab-math">
+      <div class="grid-2">
+        <div class="card">
+          <h2>جدول الضرب التفاعلي</h2>
+          <div class="row">
+            <label for="tableSelect">اختر الجدول:</label>
+            <select id="tableSelect"></select>
+            <button class="btn btn-soft" id="speakTableBtn" type="button">🔊 قراءة الجدول</button>
+          </div>
+          <div class="table-grid" id="tableGrid"></div>
+        </div>
+        <div class="card">
+          <h2>تحدّي الحساب السريع</h2>
+          <div class="quote-box" id="mathQuestion" style="font-size:1.5rem; text-align:center;">3 × 4 = ؟</div>
+          <div class="table-grid" id="mathOptions"></div>
+          <div class="status-msg" id="mathStatus">اختر الإجابة الصحيحة لكسب النجوم.</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="tab-games">
+      <div class="grid-2">
+        <div class="card">
+          <div class="row" style="justify-content:space-between;">
+            <h2>صيّاد الحروف</h2>
+            <div class="row">
+              <span class="pill" style="background:var(--surface-soft);color:var(--ink);border-color:var(--border);">الهدف: <strong id="catcherTarget">أ</strong></span>
+              <span class="pill" style="background:var(--surface-soft);color:var(--ink);border-color:var(--border);">نقاط: <strong id="catcherScore">0</strong></span>
+            </div>
+          </div>
+          <div class="row" style="margin-top:6px;">
+            <button class="btn btn-primary" id="startCatcherBtn" type="button">ابدأ الجولة</button>
+            <button class="btn btn-soft" id="stopCatcherBtn" type="button">إيقاف</button>
+          </div>
+          <div class="game-arena" id="catcherArena"></div>
+        </div>
+        <div class="card">
+          <div class="row" style="justify-content:space-between;">
+            <h2>ذاكرة الأنوار</h2>
+            <button class="btn btn-accent" id="resetMemoryBtn" type="button">لعبة جديدة</button>
+          </div>
+          <div class="memory-grid" id="memoryGrid"></div>
+          <div class="status-msg" id="memoryStatus">طابق كل زوج من الحروف والرموز.</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="tab-religion">
+      <div class="grid-2">
+        <div class="card">
+          <h2>مواقيت الصلاة</h2>
+          <div class="row">
+            <select id="citySelect">
+              <option value="30.0444,31.2357,2">القاهرة / الشرقية (توقيت مصر)</option>
+              <option value="31.2001,29.9187,2">الإسكندرية</option>
+              <option value="21.3891,39.8579,3">مكة المكرمة</option>
+              <option value="24.5247,39.5692,3">المدينة المنورة</option>
+            </select>
+            <button class="btn btn-soft" id="gpsBtn" type="button">📍 موقعي</button>
+            <button class="btn btn-primary" id="apiPrayerBtn" type="button">مزامنة Aladhan</button>
+          </div>
+          <div class="prayer-grid" id="prayerGrid"></div>
+          <div class="status-msg" id="prayerStatus">حساب فلكي محلي مع إمكانية المزامنة.</div>
+        </div>
+        <div class="card">
+          <h2>أحاديث نبوية وأدعية</h2>
+          <div class="quote-box" id="hadithBox"></div>
+          <div class="row" style="margin-top:10px;">
+            <button class="btn btn-soft" id="nextHadithBtn" type="button">حديث آخر</button>
+            <button class="btn btn-primary" id="speakHadithBtn" type="button">🔊 استماع</button>
+          </div>
+          <div class="quote-box" id="duaBox" style="margin-top:12px;"></div>
+          <div class="row" style="margin-top:10px;">
+            <button class="btn btn-accent" id="duaCounterBtn" type="button">عدّاد الذكر: <span id="duaCount">0</span></button>
+            <button class="btn btn-soft" id="nextDuaBtn" type="button">دعاء آخر</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="tab-share">
+      <div class="grid-2">
+        <div class="card">
+          <h2>مشاركة واتساب</h2>
+          <div class="quote-box" id="sharePreview"></div>
+          <div class="row" style="margin-top:12px;">
+            <a class="btn btn-primary" id="whatsappLink" target="_blank" rel="noopener" style="text-decoration:none;">💬 إرسال على واتساب</a>
+            <button class="btn btn-soft" id="copyShareBtn" type="button">نسخ النص</button>
+          </div>
+          <div class="status-msg" id="shareStatus">المشاركة تتضمن دعاءً عاماً بظهر الغيب فقط بدون أي أسماء شخصية.</div>
+        </div>
+        <div class="card">
+          <h2>ملف التجهيز والنشر</h2>
+          <p class="status-msg" style="margin-top:0;">هذا الملف مستقل وجاهز للرفع على <strong>GitHub Pages</strong> أو تغليفه عبر <strong>Capacitor</strong> لإخراج ملف APK/AAB.</p>
+          <div class="row"><button class="btn btn-accent" id="resetProgressBtn" type="button">تصفير التقدم المحلي</button></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const LETTERS = [
+      { l: "أ", name: "ألف", f: "أَسَد", d: "أُذُن", k: "إِصْبَع" }, { l: "ب", name: "باء", f: "بَطَّة", d: "بُرْتُقَال", k: "بِنْت" },
+      { l: "ت", name: "تاء", f: "تُفَّاح", d: "تُرَاب", k: "تِمْسَاح" }, { l: "ث", name: "ثاء", f: "ثَعْلَب", d: "ثُعْبَان", k: "ثِمَار" },
+      { l: "ج", name: "جيم", f: "جَمَل", d: "جُنْدِي", k: "جِبَال" }, { l: "ح", name: "حاء", f: "حَصَان", d: "حُوت", k: "حِذَاء" },
+      { l: "خ", name: "خاء", f: "خَرُوف", d: "خُبْز", k: "خِيَام" }, { l: "د", name: "دال", f: "دَيك", d: "دُبّ", k: "دِرْع" },
+      { l: "ذ", name: "ذال", f: "ذَهَب", d: "ذُرَة", k: "ذِرَاع" }, { l: "ر", name: "راء", f: "رُمَّان", d: "رُسُل", k: "رِيشَة" },
+      { l: "ز", name: "زاي", f: "زَهْرَة", d: "زُجَاج", k: "زِرَاعَة" }, { l: "س", name: "سين", f: "سَمَكَة", d: "سُلَحْفَاة", k: "سِنْجَاب" },
+      { l: "ش", name: "شين", f: "شَمْس", d: "شُرْطِي", k: "شِتَاء" }, { l: "ص", name: "صاد", f: "صَقْر", d: "صُنْدُوق", k: "صِنَّارَة" },
+      { l: "ض", name: "ضاد", f: "ضِفْدَع", d: "ضُحَى", k: "ضِيَاء" }, { l: "ط", name: "طاء", f: "طَائِرَة", d: "طُيُور", k: "طِفْل" },
+      { l: "ظ", name: "ظاء", f: "ظَرْف", d: "ظُهُور", k: "ظِلّ" }, { l: "ع", name: "عين", f: "عَصْفُور", d: "عُشّ", k: "عِنَب" },
+      { l: "غ", name: "غين", f: "غَزَال", d: "غُرَاب", k: "غِذَاء" }, { l: "ف", name: "فاء", f: "فَرَاشَة", d: "فُلّ", k: "فِيل" },
+      { l: "ق", name: "قاف", f: "قَلَم", d: "قُرْآن", k: "قِطَّة" }, { l: "ك", name: "كاف", f: "كِتَاب", d: "كُرَة", k: "كَلْب" },
+      { l: "ل", name: "لام", f: "لَيْمُون", d: "لُعْبَة", k: "لِسَان" }, { l: "م", name: "ميم", f: "مَسْجِد", d: "مُعَلِّم", k: "مِفْتَاح" },
+      { l: "ن", name: "نون", f: "نَجْمَة", d: "نُور", k: "نِيل" }, { l: "هـ", name: "هاء", f: "هِلَال", d: "هُدْهُد", k: "هَرَم" },
+      { l: "و", name: "واو", f: "وَرْدَة", d: "وُضُوء", k: "وِسَام" }, { l: "ي", name: "ياء", f: "يَد", d: "يُسْر", k: "يَمَامَة" }
+    ];
+    const HADITHS = [
+      "«الكلمةُ الطيبةُ صدقةٌ» — متفق عليه.",
+      "«تبسُّمُك في وجهِ أخيك لك صدقةٌ» — رواه الترمذي.",
+      "«من سلك طريقاً يلتمسُ فيه علماً سهّل اللهُ له به طريقاً إلى الجنة» — رواه مسلم."
+    ];
+    const DUAS = [
+      "اللهم انفعنا بما علمتنا وعلمنا ما ينفعنا وزدنا علماً.",
+      "ربِّ زدني علماً واجعلني من الصالحين.",
+      "اللهم احفظ أطفالنا واجعلهم قرة عين لوالديهم."
+    ];
+    const STORAGE_KEY = "atfal_ahbab_allah_v1";
+    const state = Object.assign({
+      stars: 0, learned: [], letterIdx: new Date().getDate() % LETTERS.length,
+      sound: true, feedUrl: "", hadithIdx: 0, duaIdx: 0, duaCount: 0, mathAns: 12
+    }, JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}"));
+
+    function saveState() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); updateStats(); }
+    function speakText(text) {
+      if (!state.sound) return;
+      try { if ("speechSynthesis" in window) { window.speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = "ar-SA"; u.rate = 0.92; window.speechSynthesis.speak(u); } } catch (e) {}
+    }
+    function updateStats() {
+      document.getElementById("starsCount").textContent = state.stars;
+      document.getElementById("learnedCount").textContent = state.learned.length;
+      document.getElementById("duaCount").textContent = state.duaCount;
+      document.getElementById("soundToggleBtn").textContent = state.sound ? "🔊 صوت" : "🔇 صامت";
+      const shareText = "تطبيق «الأطفال أحباب الله» — تعلم الحروف وجدول الضرب والألعاب والأذكار.\nنسألكم الدعاء لنا بظهر الغيب فقط.";
+      document.getElementById("sharePreview").textContent = shareText;
+      document.getElementById("whatsappLink").href = "https://wa.me/?text=" + encodeURIComponent(shareText);
+    }
+    document.querySelectorAll(".tab").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
+      });
+    });
+    const canvas = document.getElementById("traceCanvas"), ctx = canvas.getContext("2d");
+    let drawing = false;
+    function resizeCanvas() {
+      const rect = canvas.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+      canvas.width = rect.width * dpr; canvas.height = rect.height * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0); drawGuideLetter();
+    }
+    function drawGuideLetter() {
+      const rect = canvas.getBoundingClientRect(), item = LETTERS[state.letterIdx];
+      ctx.clearRect(0, 0, rect.width, rect.height);
+      ctx.strokeStyle = "#cde0d8"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(20, rect.height * 0.72); ctx.lineTo(rect.width - 20, rect.height * 0.72); ctx.stroke();
+      ctx.save();
+      ctx.font = `900 ${Math.min(rect.height * 0.68, 210)}px "Noto Naskh Arabic", Tahoma, sans-serif`;
+      ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.setLineDash([10, 8]); ctx.strokeStyle = "#0f6b53"; ctx.lineWidth = 3.5;
+      ctx.strokeText(item.l, rect.width / 2, rect.height * 0.52);
+      ctx.fillStyle = "rgba(15, 107, 83, 0.08)"; ctx.fillText(item.l, rect.width / 2, rect.height * 0.52); ctx.restore();
+    }
+    function getPos(e) { const rect = canvas.getBoundingClientRect(), pt = e.touches ? e.touches[0] : e; return { x: pt.clientX - rect.left, y: pt.clientY - rect.top }; }
+    canvas.addEventListener("pointerdown", e => { drawing = true; const p = getPos(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); });
+    canvas.addEventListener("pointermove", e => { if (!drawing) return; const p = getPos(e); ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.lineWidth = 16; ctx.strokeStyle = "#e59a1a"; ctx.lineTo(p.x, p.y); ctx.stroke(); });
+    window.addEventListener("pointerup", () => { drawing = false; });
+    function renderArabic() {
+      const strip = document.getElementById("letterStrip"); strip.innerHTML = "";
+      LETTERS.forEach((item, idx) => {
+        const b = document.createElement("button"); b.type = "button";
+        b.className = "letter-chip" + (idx === state.letterIdx ? " active" : "") + (state.learned.includes(item.l) ? " done" : "");
+        b.textContent = item.l; b.onclick = () => { state.letterIdx = idx; saveState(); renderArabic(); resizeCanvas(); }; strip.appendChild(b);
+      });
+      const cur = LETTERS[state.letterIdx];
+      document.getElementById("traceTitle").textContent = `تتبع حرف: ${cur.l} (${cur.name})`;
+      document.getElementById("letterWordBox").textContent = `${cur.l}َ — ${cur.f}`;
+      const hb = document.getElementById("harakatBox"); hb.innerHTML = "";
+      [{ mark: "فتحة", txt: cur.f, sym: cur.l + "َ" }, { mark: "ضمة", txt: cur.d, sym: cur.l + "ُ" }, { mark: "كسرة", txt: cur.k, sym: cur.l + "ِ" }].forEach(h => {
+        const d = document.createElement("button"); d.type = "button"; d.className = "harakat-btn";
+        d.innerHTML = `<span class="big">${h.sym}</span><span class="small">${h.mark}: ${h.txt}</span>`;
+        d.onclick = () => { document.getElementById("letterWordBox").textContent = `${h.sym} — ${h.txt}`; speakText(`${h.mark}، ${h.txt}`); }; hb.appendChild(d);
+      });
+    }
+    document.getElementById("prevLetterBtn").onclick = () => { state.letterIdx = (state.letterIdx - 1 + LETTERS.length) % LETTERS.length; saveState(); renderArabic(); resizeCanvas(); };
+    document.getElementById("nextLetterBtn").onclick = () => { state.letterIdx = (state.letterIdx + 1) % LETTERS.length; saveState(); renderArabic(); resizeCanvas(); };
+    document.getElementById("randomLetterBtn").onclick = () => { state.letterIdx = Math.floor(Math.random() * LETTERS.length); saveState(); renderArabic(); resizeCanvas(); speakText(LETTERS[state.letterIdx].name); };
+    document.getElementById("speakLetterBtn").onclick = () => speakText(LETTERS[state.letterIdx].name);
+    document.getElementById("clearCanvasBtn").onclick = () => resizeCanvas();
+    document.getElementById("saveLetterBtn").onclick = () => {
+      const cur = LETTERS[state.letterIdx]; if (!state.learned.includes(cur.l)) state.learned.push(cur.l);
+      state.stars += 2; saveState(); renderArabic(); document.getElementById("traceStatus").textContent = `أحسنت! تم حفظ إتقان حرف ${cur.l} (+2 نجوم).`;
+    };
+    async function syncFeed(url) {
+      const target = (url || state.feedUrl || "").trim();
+      if (!target) { state.letterIdx = Math.floor(Math.random() * LETTERS.length); saveState(); renderArabic(); resizeCanvas(); document.getElementById("feedStatus").textContent = "تم تجديد الحرف محلياً."; return; }
+      try {
+        const sep = target.includes("?") ? "&" : "?";
+        const res = await fetch(`${target}${sep}v=${Date.now()}`, { cache: "no-store" });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const data = await res.json();
+        if (Array.isArray(data.hadiths) && data.hadiths.length) HADITHS.splice(0, HADITHS.length, ...data.hadiths);
+        if (Array.isArray(data.duas) && data.duas.length) DUAS.splice(0, DUAS.length, ...data.duas);
+        state.feedUrl = target; saveState(); renderReligion(); document.getElementById("feedStatus").textContent = "تم التحديث بنجاح.";
+      } catch (err) { document.getElementById("feedStatus").textContent = "تعذر الجلب الخارجي."; }
+    }
+    document.getElementById("syncFeedBtn").onclick = () => syncFeed();
+    document.getElementById("applyFeedBtn").onclick = () => syncFeed(document.getElementById("feedUrlInput").value);
+    const tableSelect = document.getElementById("tableSelect");
+    for (let i = 1; i <= 12; i++) { const op = document.createElement("option"); op.value = i; op.textContent = "جدول " + i; tableSelect.appendChild(op); }
+    function renderTable() { const n = Number(tableSelect.value || 2), grid = document.getElementById("tableGrid"); grid.innerHTML = ""; for (let i = 1; i <= 10; i++) { const d = document.createElement("div"); d.className = "eq-box"; d.textContent = `${n} × ${i} = ${n * i}`; grid.appendChild(d); } }
+    function nextMathQuiz() {
+      const a = 1 + Math.floor(Math.random() * 10), b = 1 + Math.floor(Math.random() * 10); state.mathAns = a * b;
+      document.getElementById("mathQuestion").textContent = `${a} × ${b} = ؟`;
+      const opts = new Set([state.mathAns]); while (opts.size < 4) opts.add(Math.max(1, state.mathAns + (Math.floor(Math.random() * 9) - 4)));
+      const box = document.getElementById("mathOptions"); box.innerHTML = "";
+      [...opts].sort(() => Math.random() - 0.5).forEach(val => {
+        const btn = document.createElement("button"); btn.type = "button"; btn.className = "btn btn-soft"; btn.textContent = val;
+        btn.onclick = () => { if (val === state.mathAns) { state.stars += 1; saveState(); document.getElementById("mathStatus").textContent = "ممتاز! (+1 نجمة)."; nextMathQuiz(); } else { document.getElementById("mathStatus").textContent = "حاول مرة أخرى."; } };
+        box.appendChild(btn);
+      });
+    }
+    tableSelect.onchange = renderTable;
+    document.getElementById("speakTableBtn").onclick = () => speakText(`جدول ${tableSelect.value}`);
+    let catcherTimer = null, catcherScore = 0; const arena = document.getElementById("catcherArena");
+    function startCatcher() {
+      stopCatcher(); catcherScore = 0; document.getElementById("catcherScore").textContent = "0";
+      const target = LETTERS[Math.floor(Math.random() * LETTERS.length)].l; document.getElementById("catcherTarget").textContent = target;
+      catcherTimer = setInterval(() => {
+        const el = document.createElement("button"); el.type = "button"; el.className = "falling-item";
+        const ch = Math.random() < 0.35 ? target : LETTERS[Math.floor(Math.random() * LETTERS.length)].l;
+        el.textContent = ch; el.style.left = Math.random() * Math.max(10, arena.clientWidth - 64) + "px"; let y = -48; arena.appendChild(el);
+        const fall = setInterval(() => { y += 4; el.style.top = y + "px"; if (y > arena.clientHeight) { clearInterval(fall); el.remove(); } }, 45);
+        el.onclick = () => { clearInterval(fall); el.remove(); if (ch === target) { catcherScore += 1; state.stars += 1; saveState(); document.getElementById("catcherScore").textContent = catcherScore; } };
+      }, 900);
+    }
+    function stopCatcher() { clearInterval(catcherTimer); arena.innerHTML = ""; }
+    document.getElementById("startCatcherBtn").onclick = startCatcher;
+    document.getElementById("stopCatcherBtn").onclick = stopCatcher;
+    let memCards = [], memOpen = [], memMatched = 0;
+    function initMemory() {
+      const pool = ["أ", "ب", "ت", "ج", "ح", "م"]; memCards = [...pool, ...pool].sort(() => Math.random() - 0.5).map((v, i) => ({ id: i, v, done: false }));
+      memOpen = []; memMatched = 0; const g = document.getElementById("memoryGrid"); g.innerHTML = "";
+      memCards.forEach(c => {
+        const b = document.createElement("button"); b.type = "button"; b.className = "mem-card"; b.textContent = "✦";
+        b.onclick = () => {
+          if (c.done || memOpen.length === 2 || memOpen.some(x => x.c.id === c.id)) return;
+          b.textContent = c.v; b.classList.add("revealed"); memOpen.push({ c, b });
+          if (memOpen.length === 2) {
+            const [a, d] = memOpen;
+            if (a.c.v === d.c.v) { a.c.done = d.c.done = true; a.b.classList.add("matched"); d.b.classList.add("matched"); memMatched += 2; memOpen = []; if (memMatched === memCards.length) { state.stars += 3; saveState(); document.getElementById("memoryStatus").textContent = "أحسنت! (+3 نجوم)."; } }
+            else { setTimeout(() => { a.b.textContent = "✦"; d.b.textContent = "✦"; a.b.classList.remove("revealed"); d.b.classList.remove("revealed"); memOpen = []; }, 600); }
+          }
+        };
+        g.appendChild(b);
+      });
+    }
+    document.getElementById("resetMemoryBtn").onclick = initMemory;
+    function renderReligion() { document.getElementById("hadithBox").textContent = HADITHS[state.hadithIdx % HADITHS.length]; document.getElementById("duaBox").textContent = DUAS[state.duaIdx % DUAS.length]; }
+    document.getElementById("nextHadithBtn").onclick = () => { state.hadithIdx++; saveState(); renderReligion(); };
+    document.getElementById("speakHadithBtn").onclick = () => speakText(HADITHS[state.hadithIdx % HADITHS.length]);
+    document.getElementById("duaCounterBtn").onclick = () => { state.duaCount++; state.stars += 1; saveState(); };
+    document.getElementById("nextDuaBtn").onclick = () => { state.duaIdx++; saveState(); renderReligion(); };
+    function renderPrayerTimes(times) {
+      const names = [["الفجر", times.Fajr], ["الشروق", times.Sunrise], ["الظهر", times.Dhuhr], ["العصر", times.Asr], ["المغرب", times.Maghrib], ["العشاء", times.Isha]];
+      document.getElementById("prayerGrid").innerHTML = names.map(([n, t]) => `<div class="prayer-box"><div class="name">${n}</div><div class="time">${t}</div></div>`).join("");
+    }
+    async function syncAladhan() {
+      const [lat, lon, method] = document.getElementById("citySelect").value.split(",");
+      try { const res = await fetch(`https://api.aladhan.com/v1/timings?latitude=${lat}&longitude=${lon}&method=${method}`); const json = await res.json(); if (json && json.data && json.data.timings) { renderPrayerTimes(json.data.timings); document.getElementById("prayerStatus").textContent = "تمت المزامنة المباشرة."; return; } } catch (e) {}
+      renderPrayerTimes({ Fajr: "05:15", Sunrise: "06:44", Dhuhr: "11:58", Asr: "14:52", Maghrib: "17:12", Isha: "18:34" });
+      document.getElementById("prayerStatus").textContent = "عرض مواقيت تقريبية محلية.";
+    }
+    document.getElementById("apiPrayerBtn").onclick = syncAladhan;
+    document.getElementById("citySelect").onchange = syncAladhan;
+    document.getElementById("gpsBtn").onclick = () => {
+      if (!navigator.geolocation) return;
+      navigator.geolocation.getCurrentPosition(pos => { fetch(`https://api.aladhan.com/v1/timings?latitude=${pos.coords.latitude}&longitude=${pos.coords.longitude}&method=5`).then(r => r.json()).then(j => { if (j.data && j.data.timings) { renderPrayerTimes(j.data.timings); document.getElementById("prayerStatus").textContent = "تم الضبط حسب موقعك."; } }); });
+    };
+    document.getElementById("soundToggleBtn").onclick = () => { state.sound = !state.sound; saveState(); };
+    document.getElementById("copyShareBtn").onclick = () => { navigator.clipboard?.writeText(document.getElementById("sharePreview").textContent); document.getElementById("shareStatus").textContent = "تم نسخ النص."; };
+    document.getElementById("resetProgressBtn").onclick = () => { localStorage.removeItem(STORAGE_KEY); location.reload(); };
+    updateStats(); renderArabic(); resizeCanvas(); renderTable(); nextMathQuiz(); initMemory(); renderReligion(); syncAladhan();
+    window.addEventListener("resize", resizeCanvas);
+  </script>
+</body>
+</html>
